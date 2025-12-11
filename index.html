@@ -6,7 +6,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-768.png">
   <meta name="theme-color" content="#0c0f1a">
-  <title>8-Bit Spider Dodge</title>
+  <title>We're not here to $%*& spiders</title>
   <style>
     :root {
       --bg-1: #0c0f1a;
@@ -50,15 +50,23 @@
       padding: 12px;
     }
     .header {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
       align-items: center;
       margin-bottom: 8px;
       font-size: 12px;
     }
+    .header-left {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .title {
       color: var(--accent);
       text-shadow: 2px 2px 0 #111;
+      text-align: center;
     }
     .game-wrap {
       width: 540px;
@@ -85,21 +93,247 @@
       color: #cbd5ff;
     }
     .footer strong { color: var(--accent-2); }
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      pointer-events: none;
+    }
+    .overlay.visible { display: flex; }
+    .overlay-inner {
+      pointer-events: auto;
+      background: rgba(12, 15, 26, 0.92);
+      border: 2px solid #1f2740;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      border-radius: 10px;
+      padding: 14px;
+      width: min(420px, 90vw);
+      color: #e8ecff;
+      text-align: center;
+      font-size: 12px;
+    }
+    .overlay h3 {
+      margin: 0 0 6px 0;
+      color: var(--accent);
+      font-size: 14px;
+    }
+    .overlay p { margin: 4px 0; }
+    .overlay .btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .overlay button {
+      background: #1d2542;
+      color: #e8ecff;
+      border: 1px solid #2f3656;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      min-width: 120px;
+    }
+    .overlay-love {
+      margin-top: 10px;
+      font-size: 10px;
+      color: #cbd5ff;
+    }
+    .overlay-love a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px dashed #5af5f0;
+    }
+    .start-btn {
+      font-size: 16px;
+      padding: 14px 20px;
+      width: 100%;
+      text-transform: uppercase;
+    }
+    .start-overlay-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .start-login-btn {
+      font-size: 12px;
+      padding: 10px 14px;
+    }
+    /* Avatar + dropdown */
+    .avatar-bubble {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #0a0c14;
+      background: linear-gradient(135deg, #1d2542, #0f1326);
+      color: #f5d100;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      transition: transform 0.1s ease;
+    }
+    .avatar-bubble:active { transform: translateY(1px); }
+    .avatar-dropdown {
+      position: absolute;
+      top: 38px;
+      left: 0;
+      min-width: 220px;
+      background: #0f1326;
+      border: 1px solid #1f2740;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+      border-radius: 8px;
+      padding: 10px;
+      display: none;
+      z-index: 1200;
+    }
+    .avatar-dropdown.open { display: block; }
+    .avatar-label {
+      color: #e8ecff;
+      font-size: 11px;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+    .nostr-btn {
+      width: 100%;
+      background: #1d2542;
+      color: #e8ecff;
+      border: 1px solid #2f3656;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .nostr-btn:active { transform: translateY(1px); }
+    .nostr-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #2f3656;
+      background: #0c0f1a;
+      color: #e8ecff;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+    /* Keys modal */
+    #keysModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      align-items: center;
+      justify-content: center;
+      z-index: 1300;
+      padding: 12px;
+    }
+    #keysModalInner {
+      width: min(92vw, 480px);
+      background: #0f1326;
+      border: 1px solid #1f2740;
+      color: #e8ecff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    #keysModalNpub, #keysModalNsec {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 6px 8px;
+      border: 1px solid #2f3656;
+      border-radius: 6px;
+      background: #0c0f1a;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    #keysModalToggle {
+      width: 38px;
+      height: 38px;
+      font-size: 16px;
+    }
+    #keysQrContainer { margin-top: 6px; display: flex; justify-content: center; }
   </style>
 </head>
 <body>
   <div class="frame">
     <div class="header">
-      <div class="title">8-BIT SPIDER DODGE</div>
+      <div class="header-left">
+        <button id="nostrAvatarBubble" class="avatar-bubble" aria-label="Nostr identity">🟢</button>
+        <div id="nostrAvatarDropdown" class="avatar-dropdown">
+          <div id="nostrAvatarLabel" class="avatar-label">Session: loading…</div>
+          <button class="nostr-btn nostrLoginBtn">Login with Nostr (NIP-07)</button>
+          <button id="keysOpenBtn" class="nostr-btn">View keys</button>
+          <button id="keysCopyBtn" class="nostr-btn session-only">Copy session nsec</button>
+          <button id="keysQrBtn" class="nostr-btn session-only">Show session QR</button>
+          <input id="keysImportInput" class="nostr-input session-only" placeholder="Paste nsec to import">
+          <button id="keysImportBtn" class="nostr-btn session-only">Import nsec</button>
+          <button id="keysNewPlayerBtn" class="nostr-btn">New player</button>
+        </div>
+      </div>
+      <div class="title">WE'RE NOT HERE TO $%*& SPIDERS</div>
       <div id="hud">Time: 0.0s</div>
     </div>
     <div class="game-wrap">
       <canvas id="game" width="540" height="900"></canvas>
+      <div id="startOverlay" class="overlay visible">
+        <div class="overlay-inner">
+          <h3>We're not here to $%*& spiders</h3>
+          <p style="color:#cbd5ff;">Dodge the spiders as long as you can.</p>
+          <div class="start-overlay-actions">
+            <button id="startGameBtn" class="start-btn">Start Game</button>
+            <button class="start-login-btn nostrLoginBtn">Login with NIP-07</button>
+          </div>
+          <div class="overlay-love">
+            <a href="https://otherstuff.ai" target="_blank" rel="noreferrer">Vibed with Love. otherstuff.ai</a>
+          </div>
+        </div>
+      </div>
+      <div id="gameOverlay" class="overlay">
+        <div class="overlay-inner">
+          <h3>Game Over</h3>
+          <p id="overlayScore">Score: —</p>
+          <p style="color:#cbd5ff;">Survived: <span id="overlayTime">0.0s</span></p>
+          <div class="btn-row">
+            <button id="overlayRestartBtn">Start Game</button>
+            <button id="overlayPostBtn">Post score to Nostr</button>
+          </div>
+          <div id="overlayStatus" style="margin-top:6px; color:#a7b7ff;"></div>
+          <div class="overlay-love">
+            <a href="https://otherstuff.ai" target="_blank" rel="noreferrer">Vibed with Love. otherstuff.ai</a>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="footer">
       Move with <strong>A/D</strong> or <strong>←/→</strong>. Avoid the spiders. Press <strong>R</strong> to restart.
     </div>
   </div>
+  <div id="keysModal">
+    <div id="keysModalInner">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-weight:700; font-size:14px;">Session Keys</div>
+        <button id="keysModalClose" class="nostr-btn" style="width:auto; padding:6px 10px; margin:0;">Close</button>
+      </div>
+      <div id="keysModalNpub"></div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div id="keysModalNsec" style="flex:1;"></div>
+        <button id="keysModalToggle" class="nostr-btn" aria-label="Reveal private key">👁</button>
+      </div>
+      <div id="keysModalNote" style="font-size:11px; color:#cbd5ff; margin-top:6px;"></div>
+      <div id="keysQrContainer"></div>
+    </div>
+  </div>
+  <script src="js/nostr-session.js"></script>
+  <script src="js/nostr-signers.js"></script>
+  <script src="js/nostr-post.js"></script>
+  <script src="js/nostr-ui.js"></script>
   <script>
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -117,29 +351,39 @@
     const input = { left: false, right: false, restart: false };
     const world = {
       groundY: canvas.height - 60,
-      running: true,
+      started: false,
       gameOver: false,
-      startTime: performance.now(),
+      startTime: 0,
       surviveTime: 0,
       spawnEvery: 5,
       spawnTimer: 0,
+      postedScore: false,
     };
 
     const player = {
-      w: 46,
-      h: 32,
-      x: canvas.width / 2 - 23,
+      w: 36,
+      h: 42,
+      x: canvas.width / 2 - 18,
       y: 0,
       speed: 320,
     };
     player.y = world.groundY - player.h;
 
+    const startOverlay = document.getElementById("startOverlay");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const overlay = document.getElementById("gameOverlay");
+    const overlayScore = document.getElementById("overlayScore");
+    const overlayTime = document.getElementById("overlayTime");
+    const overlayRestartBtn = document.getElementById("overlayRestartBtn");
+    const overlayPostBtn = document.getElementById("overlayPostBtn");
+    const overlayStatus = document.getElementById("overlayStatus");
+
     function createSpider(x, dir) {
       return {
         x,
         y: 42,
-        w: 32,
-        h: 26,
+        w: 40,
+        h: 32,
         dir,
         speedX: 140,
         baseY: 42,
@@ -240,12 +484,32 @@
     window.addEventListener("pointercancel", clearPointerMove);
     window.addEventListener("pointerleave", clearPointerMove);
 
-    function resetGame() {
-      world.gameOver = false;
-      world.startTime = performance.now();
+    function setupWorldState() {
       world.spawnTimer = 0;
+      world.postedScore = false;
+      world.surviveTime = 0;
       player.x = canvas.width / 2 - player.w / 2;
       spiders = [createSpider(120, 1), createSpider(canvas.width - 150, -1)];
+      if (overlayStatus) overlayStatus.textContent = "";
+    }
+
+    function hideStartOverlay() {
+      if (startOverlay) startOverlay.classList.remove("visible");
+    }
+
+    function startGame() {
+      if (world.started) return;
+      hideStartOverlay();
+      resetGame();
+    }
+
+    function resetGame() {
+      world.gameOver = false;
+      world.started = true;
+      world.startTime = performance.now();
+      world.surviveTime = 0;
+      setupWorldState();
+      if (overlay) overlay.style.display = "none";
     }
 
     function clamp(value, min, max) {
@@ -305,13 +569,28 @@
 
     function drawPlayer() {
       const { x, y, w, h } = player;
-      ctx.fillStyle = palette.playerShadow;
-      ctx.fillRect(x + 3, y + 3, w, h);
-      ctx.fillStyle = palette.player;
-      ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = "#0b3f20";
-      ctx.fillRect(x + 10, y + 10, 8, 8); // left eye
-      ctx.fillRect(x + w - 18, y + 10, 8, 8); // right eye
+      // Head (blocky yellow)
+      const headW = 14;
+      const headH = 14;
+      const headX = x + (w - headW) / 2;
+      const headY = y - headH + 6;
+      ctx.fillStyle = "#f5d100";
+      ctx.fillRect(headX, headY, headW, headH);
+
+      // Body (solid blue block)
+      const bodyW = Math.min(w - 4, 26);
+      const bodyH = h - headH - 8;
+      const bodyX = x + (w - bodyW) / 2;
+      const bodyY = headY + headH;
+      ctx.fillStyle = "#3f63f3";
+      ctx.fillRect(bodyX, bodyY, bodyW, bodyH);
+
+      // Legs (two short blue blocks)
+      const legW = 7;
+      const legH = 7;
+      const legY = bodyY + bodyH - legH + 1;
+      ctx.fillRect(bodyX + 4, legY, legW, legH);
+      ctx.fillRect(bodyX + bodyW - legW - 4, legY, legW, legH);
     }
 
     function drawSpider(spider) {
@@ -323,14 +602,33 @@
       ctx.moveTo(x + w / 2, 0);
       ctx.lineTo(x + w / 2, y);
       ctx.stroke();
-      // body
-      ctx.fillStyle = palette.spiderShadow;
-      ctx.fillRect(x + 2, y + 2, w, h);
-      ctx.fillStyle = palette.spider;
+      // body (red)
+      ctx.fillStyle = "#c3142d";
       ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = "#111";
-      ctx.fillRect(x + 8, y + 8, 6, 6);
-      ctx.fillRect(x + w - 14, y + 8, 6, 6);
+      // black spots
+      ctx.fillStyle = "#0a0a0a";
+      ctx.fillRect(x + 6, y + 6, 6, 6);
+      ctx.fillRect(x + w - 12, y + 10, 5, 5);
+      ctx.fillRect(x + w / 2 - 3, y + h - 10, 6, 6);
+      // eyes (black)
+      ctx.fillRect(x + 8, y + 8, 4, 4);
+      ctx.fillRect(x + w - 12, y + 8, 4, 4);
+      // legs (dangly black)
+      const legYTop = y + h * 0.3;
+      const legYBottom = y + h + 10;
+      const offsets = [4, 10, 16];
+      ctx.strokeStyle = "#0a0a0a";
+      ctx.lineWidth = 3;
+      offsets.forEach((dx) => {
+        ctx.beginPath();
+        ctx.moveTo(x + dx, legYTop);
+        ctx.lineTo(x + dx - 6, legYBottom);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + w - dx, legYTop);
+        ctx.lineTo(x + w - dx + 6, legYBottom);
+        ctx.stroke();
+      });
     }
 
     function rectsOverlap(a, b) {
@@ -342,12 +640,59 @@
       );
     }
 
+    const notify = (msg) => {
+      try {
+        if (window.NostrUI && typeof window.NostrUI.showToast === "function") {
+          window.NostrUI.showToast(msg);
+          return;
+        }
+      } catch (_) {}
+      console.log("[toast]", msg);
+    };
+
+    function showGameOver() {
+      if (!overlay) return;
+      const time = world.surviveTime;
+      const scoreVal = Math.round(time * 21);
+      overlayTime.textContent = `${time.toFixed(1)}s`;
+      overlayScore.textContent = `Score: ${scoreVal}`;
+      overlayStatus.textContent = "";
+      overlay.style.display = "flex";
+    }
+
+    async function postScoreToNostr() {
+      if (!window.NostrPost || !window.NostrSigners) {
+        notify("Nostr not ready");
+        return;
+      }
+      const time = world.surviveTime;
+      const scoreVal = Math.round(time * 21);
+      const preview = window.NostrPost?.formatScoreContent
+        ? window.NostrPost.formatScoreContent({
+            score: scoreVal,
+            baseUrl: window.location.origin,
+          })
+        : `Check out my score: ${scoreVal}!\n\nAt ${window.location.origin}`;
+      if (!confirm(`Post this to Nostr?\n\n${preview}`)) return;
+      try {
+        const res = await window.NostrPost.publishScore({
+          score: scoreVal,
+          baseUrl: window.location.origin,
+        });
+        overlayStatus.textContent = `Posted via ${res.signerMode || "nostr"}`;
+        notify("Score posted");
+      } catch (e) {
+        console.warn("Score publish failed", e);
+        overlayStatus.textContent = "";
+      }
+    }
+
     let lastTime = performance.now();
     function loop(now) {
       const dt = Math.min(0.03, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (!world.gameOver) {
+      if (world.started && !world.gameOver) {
         world.surviveTime = (now - world.startTime) / 1000;
         const move =
           (input.right ? 1 : 0) * player.speed - (input.left ? 1 : 0) * player.speed;
@@ -360,17 +705,21 @@
           }
         }
 
-        world.spawnTimer += dt;
-        if (world.spawnTimer >= world.spawnEvery) {
-          world.spawnTimer -= world.spawnEvery;
-          const margin = 40;
-          const spawnX =
-            margin + Math.random() * (canvas.width - 32 - margin * 2);
-          const spawnDir = Math.random() < 0.5 ? -1 : 1;
-          spiders.push(createSpider(spawnX, spawnDir));
+        if (!world.gameOver) {
+          world.spawnTimer += dt;
+          if (world.spawnTimer >= world.spawnEvery) {
+            world.spawnTimer -= world.spawnEvery;
+            const margin = 40;
+            const spawnX =
+              margin + Math.random() * (canvas.width - 32 - margin * 2);
+            const spawnDir = Math.random() < 0.5 ? -1 : 1;
+            spiders.push(createSpider(spawnX, spawnDir));
+          }
         }
-      } else if (input.restart) {
+      } else if (world.gameOver && input.restart) {
         resetGame();
+      } else if (!world.started && input.restart) {
+        startGame();
       }
       input.restart = false;
 
@@ -390,13 +739,29 @@
         ctx.fillStyle = "#ffffff";
         ctx.font = "14px 'Press Start 2P', 'VT323', 'Courier New', monospace";
         ctx.fillText("Press R to try again", canvas.width / 2, canvas.height / 2 + 24);
+        showGameOver();
       }
 
       requestAnimationFrame(loop);
     }
+    setupWorldState();
     resizeGameView();
     window.addEventListener("resize", resizeGameView);
+    if (overlayRestartBtn) {
+      overlayRestartBtn.addEventListener("click", resetGame);
+    }
+    if (overlayPostBtn) {
+      overlayPostBtn.addEventListener("click", postScoreToNostr);
+    }
+    if (startGameBtn) {
+      startGameBtn.addEventListener("click", startGame);
+    }
     requestAnimationFrame(loop);
   </script>
+  <script
+    src="https://unpkg.com/nanalytics-tracker@0.1.2/dist/index.global.js"
+    data-site-uuid="7408ef85-093a-405e-ac9f-a4f2cec01b7f"
+    data-cvm-pubkey="d8a066f85d621d634e24ee0bf741e27b6436af28782195de8aa90972e310e937"
+  ></script>
 </body>
 </html>
